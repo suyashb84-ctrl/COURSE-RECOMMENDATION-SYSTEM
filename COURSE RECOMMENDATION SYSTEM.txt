@@ -1,0 +1,127 @@
+# =====================================================================
+# COMPLETE AI COURSE RECOMMENDATION SYSTEM (ALL STEPS COMBINED)
+# =====================================================================
+
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+print("🚀 Starting the AI Course Recommendation Engine...\n")
+
+# --- STEP 1: DATASET GENERATION ---
+course_data = {
+    'course_id': [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115],
+    'course_title': [
+        'Introduction to Python Programming',
+        'Data Science and Analytics with Python',
+        'Machine Learning Essentials',
+        'Deep Learning and Neural Networks',
+        'Java Programming Fundamentals',
+        'Advanced Java with Spring Boot',
+        'Object-Oriented Programming (OOP) Concepts',
+        'Database Management Systems and SQL',
+        'Full-Stack Web Development',
+        'Mastering JavaScript and React',
+        'Data Structures and Algorithms in C++',
+        'Microprocessor Architecture and Assembly Language',
+        'Android App Development with Kotlin',
+        'Cloud Computing Basics with AWS',
+        'Introduction to Cyber Security'
+    ],
+    'category': [
+        'Programming', 'Data Science', 'AI/ML', 'AI/ML', 'Programming', 
+        'Web Development', 'Core Engineering', 'Databases', 'Web Development', 'Web Development',
+        'Core Engineering', 'Hardware Engineering', 'Mobile Development', 'Cloud Computing', 'Security'
+    ],
+    'skills': [
+        'python, loops, functions, syntax, variables',
+        'python, pandas, numpy, data cleaning, matplotlib, analysis',
+        'scikit-learn, regression, classification, clustering, algorithms, prediction',
+        'tensorflow, keras, neural networks, computer vision, deep learning, ai',
+        'java, syntax, classes, inheritance, basic swing UI, coding',
+        'java, spring boot, enterprise frameworks, rest apis, jdbc, backend',
+        'oops, polymorphism, encapsulation, inheritance, abstraction, modular code',
+        'sql, mysql, relational databases, queries, indexing, joins, schemas',
+        'html, css, javascript, nodejs, express, backend integration, web',
+        'javascript, reactjs, frontend UI, hooks, state management, components',
+        'c++, arrays, linked lists, stacks, queues, sorting, time complexity',
+        '8086 architecture, assembly language programming, alp, registers, microprocessors',
+        'kotlin, android studio, mobile UI, activities, intents, mobile apps',
+        'aws, ec2, s3, cloud infrastructure, serverless, hosting',
+        'networking, cryptography, ethical hacking, firewalls, linux, protection'
+    ],
+    'description': [
+        'Learn the absolute basics of programming using Python. Great for building foundational logic.',
+        'Analyze complex data structures, clean datasets, and visualize statistics using pandas and numpy.',
+        'Implement predictive machine learning algorithms using real-world data and scikit-learn models.',
+        'Build and train artificial neural networks for complex computer vision and automation tasks.',
+        'Understand foundational programming concepts using the Java language platform.',
+        'Build robust web applications and backend systems using Java Spring Boot framework integrations.',
+        'Master the four pillars of object-oriented programming to write clean, reusable, and modular code.',
+        'Design efficient databases and write complex SQL queries to store, retrieve, and filter system data.',
+        'Build responsive websites from scratch, connecting a clean frontend to a powerful backend server.',
+        'Create highly interactive, modern web user interfaces using the React.js components library.',
+        'Optimize your code and solve complex computational problems using standard C++ data structures.',
+        'Understand low-level assembly programming and execution pipelines of microprocessors.',
+        'Design and deploy functional smartphone applications on the Google Play Store using Kotlin.',
+        'Deploy web services and scale application backends using Amazon Web Services hosting tools.',
+        'Secure network infrastructures and protect computing platforms from external digital threats.'
+    ]
+}
+
+# Load data into DataFrame and backup to file
+df = pd.DataFrame(course_data)
+df.to_csv('courses.csv', index=False)
+print("✅ Step 1 Success: Dataset created and saved as 'courses.csv'.")
+
+
+# --- STEP 2: DATA PREPROCESSING (FEATURE ENGINEERING) ---
+# Combine metadata text columns into a single string row representation
+df['tags'] = df['course_title'] + " " + df['category'] + " " + df['skills'] + " " + df['description']
+df['tags'] = df['tags'].str.lower()
+print("✅ Step 2 Success: Text features unified into lowercase context tags.")
+
+
+# --- STEP 3: ML MODEL TRAINING (VECTORIZATION & SIMILARITY) ---
+# Initialize the Vectorizer to discard standard English filler words
+tfidf = TfidfVectorizer(stop_words='english')
+tfidf_matrix = tfidf.fit_transform(df['tags'])
+
+# Compute full comparative mathematical Cosine Similarity matrix
+similarity = cosine_similarity(tfidf_matrix)
+print("✅ Step 3 Success: Core AI similarity engine trained successfully.\n")
+print("-" * 70)
+
+
+# --- STEP 4: RECOMMENDATION LOGIC FUNCTION ---
+def get_ai_recommendations(user_input_course):
+    try:
+        # Fetch data index tracking the course string input
+        idx = df[df['course_title'].str.lower() == user_input_course.lower()].index[0]
+        
+        # Grab all spatial distance values relative to this current index
+        distances = similarity[idx]
+        
+        # Sort score maps in reverse order, extracting index positions 1 through 3
+        matching_items = sorted(list(enumerate(distances)), key=lambda x: x[1], reverse=True)[1:4]
+        
+        print(f"🎯 BECAUSE YOU ARE INTERESTED IN: '{user_input_course}'\n")
+        print("🌟 Our AI recommends checking out these next steps:")
+        print("=" * 70)
+        
+        for rank, item in enumerate(matching_items, 1):
+            course_row = df.iloc[item[0]]
+            score_percentage = item[1] * 100
+            
+            print(f"{rank}. {course_row['course_title']}")
+            print(f"   📂 Domain: {course_row['category']}")
+            print(f"   🛠️ Skills: {course_row['skills']}")
+            print(f"   📊 AI Match Confidence: {score_percentage:.2f}%\n")
+            
+    except IndexError:
+        print(f"❌ Error: '{user_input_course}' could not be found inside the course listings.")
+
+
+# --- TEST TRIGGER APPLICATION ---
+# Put any course title from the list here to instantly query the recommendation engine
+get_ai_recommendations("Java Programming Fundamentals")
